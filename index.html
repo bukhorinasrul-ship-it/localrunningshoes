@@ -1,1283 +1,702 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Local Running Shoes | Running Shoes & Gear Specialists</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-        }
-
-        body {
-            background-color: #fcfcfc;
-            color: #1c1c1c;
-            position: relative;
-        }
-
-        /* Announcement Bar */
-        .announcement-bar {
-            background-color: #000;
-            color: #fff;
-            text-align: center;
-            padding: 8px 0;
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        /* Navbar */
-        header {
-            background-color: #fff;
-            border-bottom: 1px solid #f0f0f0;
-            position: sticky;
-            top: 0;
-            z-index: 999;
-        }
-
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1300px;
-            margin: 0 auto;
-            padding: 16px 20px;
-        }
-
-        .logo {
-            font-size: 20px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: -0.5px;
-            color: #000;
-            text-decoration: none;
-        }
-
-        .logo span {
-            color: #e60000;
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-            align-items: center;
-            gap: 24px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: #475569;
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-            transition: color 0.2s ease;
-        }
-
-        .nav-links a:hover, .nav-links a.active {
-            color: #e60000;
-        }
-
-        .nav-icons {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .nav-icons button, .nav-icons a {
-            background: none;
-            border: none;
-            color: #222;
-            text-decoration: none;
-            font-size: 18px;
-            cursor: pointer;
-            transition: color 0.2s, transform 0.2s;
-        }
-
-        .nav-icons button:hover, .nav-icons a:hover {
-            color: #e60000;
-            transform: scale(1.05);
-        }
-
-        /* === BAR PENCARIAN MENGAMBANG & SOFT (FLOATING OVERLAY) === */
-        .search-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(8px);
-            z-index: 2000;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding-top: 100px;
-        }
-
-        .search-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .search-container-floating {
-            background-color: #ffffff;
-            width: 100%;
-            max-width: 700px;
-            margin: 0 20px;
-            border-radius: 16px;
-            padding: 24px;
-            border: 1px solid rgba(0, 0, 0, 0.03);
-            box-shadow: 
-                0 4px 6px -1px rgba(0, 0, 0, 0.01),
-                0 10px 15px -3px rgba(0, 0, 0, 0.03),
-                0 20px 25px -5px rgba(0, 0, 0, 0.05),
-                0 40px 50px -12px rgba(0, 0, 0, 0.08);
-            transform: translateY(-20px);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .search-overlay.active .search-container-floating {
-            transform: translateY(0);
-        }
-
-        .search-header-floating {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .search-header-floating h3 {
-            font-size: 14px;
-            color: #888;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .btn-close-search {
-            background: #f5f5f5;
-            border: none;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 12px;
-            color: #666;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s;
-        }
-
-        .btn-close-search:hover {
-            background: #eee;
-            color: #000;
-        }
-
-        .search-input-group-floating {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
-
-        .search-input-group-floating input {
-            width: 100%;
-            padding: 16px 16px 16px 48px;
-            border: 1px solid #e2e8f0;
-            background-color: #f8fafc;
-            border-radius: 12px;
-            font-size: 16px;
-            color: #1e293b;
-            outline: none;
-            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
-        }
-
-        .search-input-group-floating input:focus {
-            border-color: #cbd5e1;
-            background-color: #fff;
-            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.02);
-        }
-
-        .search-icon-inside {
-            position: absolute;
-            left: 18px;
-            font-size: 18px;
-            color: #94a3b8;
-            pointer-events: none;
-        }
-
-        .search-status-floating {
-            font-size: 12px;
-            color: #64748b;
-            margin-top: 12px;
-            font-weight: 500;
-        }
-
-        /* Menu Dropdown Profil Akun (Soft Shadow) */
-        .profile-dropdown {
-            position: absolute;
-            top: 70px;
-            right: 20px;
-            background-color: #fff;
-            border: 1px solid rgba(0,0,0,0.03);
-            border-radius: 12px;
-            width: 280px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
-            display: none;
-            z-index: 1000;
-            padding: 16px;
-        }
-
-        .profile-dropdown.active {
-            display: block;
-        }
-
-        .profile-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 10px;
-        }
-
-        .profile-avatar {
-            width: 38px;
-            height: 38px;
-            background-color: #e60000;
-            color: #fff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .profile-info h5 {
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .profile-info p {
-            font-size: 11px;
-            color: #64748b;
-        }
-
-        .profile-menu {
-            list-style: none;
-        }
-
-        .profile-menu li a {
-            display: block;
-            padding: 8px 10px;
-            color: #334155;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: background 0.2s, color 0.2s;
-        }
-
-        .profile-menu li a:hover {
-            background-color: #f8fafc;
-            color: #e60000;
-        }
-
-        .profile-menu .logout-item a {
-            color: #e60000;
-            border-top: 1px solid #f1f5f9;
-            margin-top: 5px;
-            padding-top: 12px;
-        }
-
-        /* Layout Konten Utama */
-        .container {
-            max-width: 1300px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        .catalog-container {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .catalog-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: #fff;
-            padding: 16px 20px;
-            border-radius: 12px;
-            border: 1px solid #f0f0f0;
-        }
-
-        .catalog-header h2 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #334155;
-        }
-
-        .sort-select {
-            padding: 8px 12px;
-            border: 1px solid #e2e8f0;
-            background-color: #fff;
-            border-radius: 6px;
-            font-size: 13px;
-            color: #334155;
-            outline: none;
-            cursor: pointer;
-        }
-
-        /* Product Grid & Cards (Soft Design) */
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 24px;
-        }
-
-        .product-card {
-            background-color: #fff;
-            border: 1px solid #f0f0f0;
-            border-radius: 12px;
-            padding: 16px;
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .product-card.hidden {
-            display: none !important;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
-        }
-
-        .badge-new {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            background-color: #e60000;
-            color: #fff;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 4px 8px;
-            text-transform: uppercase;
-            border-radius: 4px;
-            z-index: 10;
-        }
-
-        .product-image {
-            width: 100%;
-            height: 220px;
-            background-color: #f8fafc;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .product-image img {
-            max-width: 100%;
-            height: auto;
-            object-fit: cover;
-            transition: transform 0.3s;
-        }
-
-        .product-brand {
-            font-size: 11px;
-            text-transform: uppercase;
-            color: #94a3b8;
-            font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: 0.5px;
-        }
-
-        .product-name {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 16px;
-            line-height: 1.4;
-            text-decoration: none;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            height: 40px;
-        }
-
-        .product-name:hover {
-            color: #e60000;
-        }
-
-        .product-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: auto;
-            gap: 10px;
-            padding-top: 12px;
-            border-top: 1px dashed #f1f5f9;
-        }
-
-        .product-price {
-            font-size: 15px;
-            font-weight: 750;
-            color: #0f172a;
-        }
-
-        .btn-buy {
-            background-color: #e60000;
-            color: #fff;
-            border: none;
-            padding: 8px 14px;
-            font-size: 11px;
-            font-weight: 700;
-            border-radius: 6px;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: background-color 0.2s;
-        }
-
-        .btn-buy:hover {
-            background-color: #b30000;
-        }
-
-        /* Pesan Kosong / Not Found Box */
-        .no-results-msg {
-            display: none;
-            text-align: center;
-            padding: 60px 20px;
-            background: #fff;
-            border: 1px solid #f0f0f0;
-            border-radius: 12px;
-            font-size: 15px;
-            color: #64748b;
-        }
-
-        /* Footer */
-        footer {
-            background-color: #000;
-            color: #fff;
-            padding: 60px 20px 30px;
-            margin-top: 80px;
-        }
-
-        .footer-content {
-            max-width: 1300px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 40px;
-            border-bottom: 1px solid #222;
-            padding-bottom: 40px;
-        }
-
-        .footer-col h4 {
-            font-size: 13px;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-            letter-spacing: 1px;
-        }
-
-        .footer-col ul {
-            list-style: none;
-        }
-
-        .footer-col ul li {
-            margin-bottom: 12px;
-            font-size: 13px;
-        }
-
-        .footer-col ul li a {
-            color: #888;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer-col ul li a:hover {
-            color: #fff;
-        }
-
-        .about-text-box {
-            background-color: #111;
-            padding: 16px;
-            border-radius: 8px;
-            font-size: 13px; 
-            color: #aaa;
-            line-height: 1.6;
-        }
-
-        .footer-bottom {
-            max-width: 1300px;
-            margin: 30px auto 0;
-            font-size: 12px;
-            color: #555;
-            text-align: center;
-        }
-
-        /* === LOGIKA DROPDOWN UNTUK SEMUA MEREK === */
-        .dropdown {
-            position: relative;
-        }
-
-        .dropdown-trigger {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .arrow-down {
-            font-size: 10px;
-            color: #94a3b8;
-            transition: transform 0.2s ease;
-        }
-
-        /* Menu Melayang Bersama (Hidden Default) */
-        .dropdown-menu {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: #ffffff;
-            min-width: 170px;
-            list-style: none;
-            padding: 8px 0;
-            margin-top: 8px;
-            border-radius: 10px;
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 
-                        0 4px 6px -4px rgba(0, 0, 0, 0.05);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(8px);
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 100;
-        }
-
-        /* Baris Menu Dalam Dropdown */
-        .dropdown-menu li a {
-            display: block;
-            padding: 10px 16px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #64748b;
-            transition: all 0.15s ease;
-        }
-
-        /* Efek Hover Pilihan Sepatu */
-        .dropdown-menu li a:hover {
-            background-color: #f8fafc;
-            color: #e60000;
-            padding-left: 20px;
-        }
-
-        /* AKSI SAAT MOUSE MENEMPEL (HOVER) */
-        .dropdown:hover .dropdown-menu {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        .dropdown:hover .arrow-down {
-            transform: rotate(180deg);
-            color: #0f172a;
-        }
-
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-            
-        }
-        /* Reset & Wrapper dasar */
-.nav-container {
-    display: flex;
-    justify-content: flex-end;
-    padding: 15px;
-    background-color: #ffffff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Running | Sepatu & Perlengkapan Lari</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+    --merah: #e60000;
+    --merah-tua: #b30000;
+    --hitam: #111;
+    --teks: #1e293b;
+    --abu: #64748b;
+    --garis: #ececec;
+    --latar: #f7f7f5;
+    --ease: cubic-bezier(.16, 1, .3, 1);
 }
 
-.nav-icons {
-    display: flex;
-    align-items: center;
-    gap: 20px; /* Jarak antar ikon */
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-/* Styling Ikon Modern */
-.nav-link, #search-btn {
-    background: none;
-    border: none;
-    color: #333;
-    font-size: 20px;
-    cursor: pointer;
+body {
+    font-family: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--latar);
+    color: var(--teks);
+    transition: opacity .35s ease;
+}
+body.keluar { opacity: 0; }
+body.memuat { overflow: hidden; }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--merah); outline-offset: 2px; }
+
+/* ---------- Loading awal ---------- */
+.loader {
+    position: fixed; inset: 0; z-index: 5000;
+    background: var(--hitam);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 28px;
+    transition: transform .7s var(--ease);
+}
+.loader.selesai { transform: translateY(-100%); }
+
+.loader-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 44px; font-weight: 800; letter-spacing: -.5px;
+    color: #fff; text-transform: uppercase;
+}
+.loader-logo span { color: var(--merah); }
+
+.lintasan {
     position: relative;
-    text-decoration: none;
-    transition: color 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 5px;
+    width: min(320px, 70vw); height: 3px;
+    background: #2a2a2a; border-radius: 3px;
+}
+.lintasan-isi {
+    position: absolute; left: 0; top: 0; height: 100%; width: 0;
+    background: var(--merah); border-radius: 3px;
+    transition: width .25s linear;
+}
+.pelari {
+    position: absolute; top: -22px; left: 0;
+    color: #fff; font-size: 18px;
+    transform: translateX(-50%);
+    transition: left .25s linear;
+}
+.loader-persen {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px; font-weight: 600; letter-spacing: 1px;
+    color: #777;
 }
 
-.nav-link:hover, #search-btn:hover {
-    color: #007bff; /* Warna saat hover */
+/* ---------- Pengumuman & navbar ---------- */
+.pengumuman {
+    background: #000; color: #fff; text-align: center;
+    padding: 8px 12px; font-size: 12px; letter-spacing: .4px;
 }
 
-/* Badge Angka Keranjang */
-.cart-link {
-    position: relative;
+header {
+    position: sticky; top: 0; z-index: 900;
+    background: #fff; border-bottom: 1px solid var(--garis);
 }
+.navbar {
+    max-width: 1300px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+}
+.logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px; font-weight: 800; letter-spacing: -.3px;
+    text-transform: uppercase; color: #000;
+}
+.logo span { color: var(--merah); }
+
+.nav-links { display: flex; align-items: center; gap: 26px; list-style: none; }
+.nav-links > li > a {
+    font-size: 15px; font-weight: 600; color: #475569;
+    transition: color .2s;
+}
+.nav-links > li > a:hover { color: var(--merah); }
+
+/* dropdown merek */
+.dropdown { position: relative; padding: 6px 0; }
+.dropdown > a i { font-size: 10px; margin-left: 4px; transition: transform .25s var(--ease); }
+.dropdown:hover > a i, .dropdown:focus-within > a i { transform: rotate(180deg); }
+.dropdown-menu {
+    position: absolute; top: 100%; left: 0; min-width: 190px;
+    background: #fff; list-style: none; padding: 8px 0;
+    border: 1px solid var(--garis); border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(0,0,0,.08);
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: all .25s var(--ease);
+}
+.dropdown:hover .dropdown-menu,
+.dropdown:focus-within .dropdown-menu { opacity: 1; visibility: visible; transform: none; }
+.dropdown-menu a {
+    display: block; padding: 9px 16px; font-size: 13px; color: var(--abu);
+    transition: padding .2s var(--ease), color .2s, background .2s;
+}
+.dropdown-menu a:hover { padding-left: 22px; color: var(--merah); background: #fafafa; }
+
+.nav-icons { display: flex; align-items: center; gap: 6px; }
+.ikon {
+    position: relative; width: 40px; height: 40px;
+    display: grid; place-items: center;
+    background: none; border: 0; border-radius: 50%;
+    font-size: 17px; color: #222;
+    transition: background .2s, color .2s, transform .15s;
+}
+.ikon:hover { background: #f3f3f3; color: var(--merah); }
+.ikon:active { transform: scale(.88); }
 
 .badge {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    background-color: #ff3f6c;
-    color: white;
-    font-size: 11px;
-    font-weight: bold;
-    border-radius: 50%;
-    padding: 2px 6px;
-    min-width: 14px;
-    text-align: center;
+    position: absolute; top: 2px; right: 0;
+    min-width: 18px; height: 18px; padding: 0 5px;
+    display: grid; place-items: center;
+    background: var(--merah); color: #fff;
+    font-size: 11px; font-weight: 600; border-radius: 9px;
+}
+.badge.loncat { animation: loncat .45s var(--ease); }
+@keyframes loncat {
+    30% { transform: scale(1.5); }
+    60% { transform: scale(.9); }
 }
 
-/* --- KOTAK PENCARIAN MENGAMBANG --- */
-.search-wrapper {
-    position: relative; /* Patokan untuk posisi absolute si popover */
+/* ---------- Pencarian ---------- */
+.cari {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(255,255,255,.8); backdrop-filter: blur(8px);
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 100px 20px 0;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.cari.aktif { opacity: 1; pointer-events: auto; }
+.cari-kotak {
+    width: 100%; max-width: 640px; padding: 22px;
+    background: #fff; border-radius: 16px; border: 1px solid var(--garis);
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,.12);
+    transform: translateY(-20px) scale(.98);
+    transition: transform .4s var(--ease);
+}
+.cari.aktif .cari-kotak { transform: none; }
+.cari-atas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.cari-atas h3 { font-size: 14px; font-weight: 600; color: var(--abu); }
+.tutup {
+    width: 30px; height: 30px; border: 0; border-radius: 50%;
+    background: #f3f3f3; color: #666; font-size: 18px; line-height: 1;
+    transition: background .2s, transform .3s var(--ease);
+}
+.tutup:hover { background: #e8e8e8; transform: rotate(90deg); }
+.cari-input { position: relative; }
+.cari-input i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+.cari-input input {
+    width: 100%; padding: 15px 16px 15px 44px;
+    border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 12px;
+    font: inherit; font-size: 16px; color: var(--teks); outline: none;
+    transition: border-color .2s, background .2s;
+}
+.cari-input input:focus { border-color: #cbd5e1; background: #fff; }
+.cari-info { margin-top: 12px; font-size: 13px; color: var(--abu); }
+
+/* ---------- Katalog ---------- */
+.container { max-width: 1300px; margin: 36px auto 0; padding: 0 20px; }
+
+.katalog-atas {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: #fff; border: 1px solid var(--garis); border-radius: 12px;
+    padding: 14px 20px; margin-bottom: 24px;
+}
+.katalog-atas h2 { font-size: 17px; font-weight: 600; }
+.urut {
+    padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px;
+    background: #fff; font: inherit; font-size: 14px; color: var(--teks);
 }
 
-.search-popover {
-    display: none; /* Sembunyi secara default */
-    position: absolute;
-    top: 45px; /* Jarak pas di bawah ikon */
-    right: 0;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    padding: 10px;
-    z-index: 1000;
-    width: 280px;
-    animation: fadeIn 0.2s ease-out;
+.kosong {
+    display: none; text-align: center; padding: 60px 20px;
+    background: #fff; border: 1px solid var(--garis); border-radius: 12px;
+    color: var(--abu);
+}
+.kosong.tampil { display: block; animation: muncul .4s var(--ease); }
+
+.grid {
+    display: grid; gap: 22px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
-/* Class aktif yang akan ditrigger JavaScript */
-.search-popover.active {
-    display: block;
+.kartu {
+    position: relative; display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--garis); border-radius: 12px;
+    padding: 14px;
+    transition: transform .3s var(--ease), box-shadow .3s;
+}
+.kartu:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -12px rgba(0,0,0,.1); }
+.kartu.hilang { display: none; }
+.kartu.masuk { animation: muncul .45s var(--ease) both; }
+.kartu.ditekan { animation: tekan .35s var(--ease); }
+
+@keyframes muncul { from { opacity: 0; transform: translateY(12px); } }
+@keyframes tekan { 40% { transform: scale(.96); } }
+
+.label-baru {
+    position: absolute; top: 22px; left: 22px; z-index: 2;
+    background: var(--merah); color: #fff;
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px;
 }
 
-.search-popover form {
-    display: flex;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    overflow: hidden;
+.foto {
+    position: relative; height: 220px; margin-bottom: 14px;
+    background: #f1f1ee; border-radius: 8px; overflow: hidden;
+    display: grid; place-items: center;
+}
+/* efek kerangka saat gambar belum selesai dimuat */
+.foto::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.7) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: kilau 1.3s linear infinite;
+    transition: opacity .3s;
+}
+.foto.siap::after { opacity: 0; animation: none; }
+@keyframes kilau { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.foto img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    opacity: 0; transition: opacity .4s, transform .5s var(--ease);
+}
+.foto.siap img { opacity: 1; }
+.kartu:hover .foto img { transform: scale(1.05); }
+
+.merek { font-size: 12px; font-weight: 600; color: #94a3b8; letter-spacing: .3px; margin-bottom: 3px; }
+.nama {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    height: 40px; margin-bottom: 14px;
+    font-size: 15px; font-weight: 600; line-height: 1.35;
+    transition: color .2s;
+}
+.nama:hover { color: var(--merah); }
+
+.aksi {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: auto; padding-top: 12px; border-top: 1px dashed #e8e8e8;
+}
+.harga { font-size: 16px; font-weight: 600; }
+.tombol-grup { display: flex; gap: 6px; }
+
+.btn {
+    position: relative; overflow: hidden;
+    border: 0; border-radius: 6px;
+    transition: background .2s, transform .15s var(--ease);
+}
+.btn:active { transform: scale(.94); }
+.btn-beli {
+    padding: 8px 16px; background: var(--merah); color: #fff;
+    font-size: 13px; font-weight: 600;
+}
+.btn-beli:hover { background: var(--merah-tua); }
+.btn-tas {
+    width: 36px; background: #f1f1ee; color: #222; font-size: 14px;
+}
+.btn-tas:hover { background: #e4e4df; }
+
+/* efek riak saat tombol diklik */
+.riak {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: rgba(255,255,255,.45);
+    transform: scale(0); animation: riak .6s ease-out forwards;
+}
+.btn-tas .riak { background: rgba(0,0,0,.12); }
+@keyframes riak { to { transform: scale(4); opacity: 0; } }
+
+/* gambar kecil yang terbang ke keranjang */
+.terbang {
+    position: fixed; z-index: 4000; width: 56px; height: 56px;
+    border-radius: 10px; object-fit: cover; background: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,.2);
+    pointer-events: none;
+    transition: transform .75s cubic-bezier(.5,0,.2,1), opacity .75s;
 }
 
-.search-popover input {
-    border: none;
-    padding: 8px 12px;
-    width: 100%;
-    outline: none;
-    font-size: 14px;
+/* pemberitahuan kecil */
+.toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 4500;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--hitam); color: #fff;
+    padding: 12px 18px; border-radius: 10px; font-size: 14px;
+    transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+    transition: transform .4s var(--ease), opacity .3s;
+}
+.toast.tampil { transform: translate(-50%, 0); opacity: 1; }
+.toast i { color: #4ade80; }
+
+/* ---------- Footer ---------- */
+footer { margin-top: 80px; padding: 56px 20px 28px; background: #000; color: #fff; }
+.footer-isi {
+    max-width: 1300px; margin: 0 auto; padding-bottom: 36px;
+    display: grid; gap: 40px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    border-bottom: 1px solid #222;
+}
+.footer-kolom h4 { font-size: 15px; font-weight: 600; margin-bottom: 18px; }
+.footer-kolom ul { list-style: none; }
+.footer-kolom li { margin-bottom: 11px; font-size: 14px; }
+.footer-kolom a { color: #888; transition: color .2s; }
+.footer-kolom a:hover { color: #fff; }
+.tentang {
+    padding: 16px; background: #141414; border-radius: 8px;
+    font-size: 14px; line-height: 1.6; color: #aaa;
+}
+.footer-bawah { max-width: 1300px; margin: 26px auto 0; text-align: center; font-size: 13px; color: #555; }
+
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .foto { height: 190px; }
 }
 
-.search-popover form button {
-    background: #007bff;
-    color: white;
-    border: none;
-    padding: 0 15px;
-    cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
-
-.search-popover form button:hover {
-    background: #0056b3;
-}
-
-/* Efek Animasi Muncul */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-    </style>
+</style>
 </head>
-<body>
+<body class="memuat">
 
-    <div class="announcement-bar">
-        GRATIS ONGKIR SE-INDONESIA* &amp; EXTRA BONUS DI SETIAP PEMBELIAN!
+<!-- Loading awal -->
+<div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-logo">Local<span>Running</span></div>
+    <div class="lintasan">
+        <div class="lintasan-isi" id="loaderIsi"></div>
+        <i class="fas fa-person-running pelari" id="loaderPelari"></i>
     </div>
+    <div class="loader-persen" id="loaderPersen">0%</div>
+</div>
 
-    <header>
-        <div class="navbar">
-            <a href="#" class="logo">Local<span>Running</span></a>
-            
-            <ul class="nav-links">
-                <li>
-                    <a href="index.html">All Shoes</a>
-                </li>
-                <li class="dropdown">
-                    <a href="index.html" class="dropdown-trigger">Ortuseight <span class="arrow-down">▾</span></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="solar.html">Solar</a></li>
-                        <li><a href="#">Hypersonic</a></li>
-                        <li><a href="#">Hyperblast</a></li>
-                        <li><a href="#">Hyperfuse</a></li>
-                        <li><a href="#">Hyperglide</a></li>
-                        <li><a href="#">Hyperdrive</a></li>
-                    </ul>
-                </li>
+<div class="pengumuman">Gratis ongkir se-Indonesia* dan bonus tambahan di setiap pembelian</div>
 
-                <li class="dropdown">
-                    <a href="#" class="dropdown-trigger">910 <span class="arrow-down">▾</span></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#">HAZE MIRAEIGE</a></li>
-                        <li><a href="#">FUUTO HERITAGE SAIL</a></li>
-                        <li><a href="#">HIROSHI 2.0 11TH ANNIVERSARY</a></li>
-                        <li><a href="#">HAZE TEMPO 2.0 SE JOGMAR</a></li>
-                        <li><a href="#">HAZE STRIKE PRO</a></li>
-                        <li><a href="#">GEIST EKIDEN HYPERPULSE</a></li>
-                    </ul>
-                </li>
+<header>
+    <div class="navbar">
+        <a href="index.html" class="logo">Local<span>Running</span></a>
 
-                <li class="dropdown">
-                    <a href="#" class="dropdown-trigger">Mills <span class="arrow-down">▾</span></a>
-                    <ul class="dropdown-menu">
-                        <li><a href="#">Enercharge</a></li>
-                        <li><a href="#">ENERPRO</a></li>
-                    </ul>
-                </li>
-            </ul>
+        <ul class="nav-links">
+            <li><a href="index.html">Semua Sepatu</a></li>
+            <li class="dropdown">
+                <a href="index.html" data-filter="ortuseight">Ortuseight <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="solar.html">Solar</a></li>
+                    <li><a href="#">Hypersonic</a></li>
+                    <li><a href="#">Hyperblast</a></li>
+                    <li><a href="#">Hyperfuse</a></li>
+                    <li><a href="#">Hyperglide</a></li>
+                    <li><a href="#">Hyperdrive</a></li>
+                </ul>
+            </li>
+            <li class="dropdown">
+                <a href="#" data-filter="910">910 <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="#">Haze Miraeige</a></li>
+                    <li><a href="#">Fuuto Heritage Sail</a></li>
+                    <li><a href="#">Hiroshi 2.0 11th Anniversary</a></li>
+                    <li><a href="#">Haze Tempo 2.0 SE Jogmar</a></li>
+                    <li><a href="#">Haze Strike Pro</a></li>
+                    <li><a href="#">Geist Ekiden Hyperpulse</a></li>
+                </ul>
+            </li>
+            <li class="dropdown">
+                <a href="#" data-filter="mills">Mills <i class="fas fa-chevron-down"></i></a>
+                <ul class="dropdown-menu">
+                    <li><a href="#">Enercharge</a></li>
+                    <li><a href="#">Enerpro</a></li>
+                </ul>
+            </li>
+        </ul>
 
-           <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<div class="nav-container">
-    <div class="nav-icons">
-        <div class="search-wrapper">
-            <button id="search-btn" title="Cari">
-                <i class="fas fa-search"></i>
-            </button>
-            <div id="search-floating-box" class="search-popover">
-                <form action="pencarian.html" method="GET">
-                    <input type="text" name="query" placeholder="Cari produk..." autofocus>
-                    <button type="submit"><i class="fas fa-search"></i></button>
-                </form>
-            </div>
+        <div class="nav-icons">
+            <button class="ikon" id="btnCari" title="Cari produk" aria-label="Cari produk"><i class="fas fa-search"></i></button>
+            <a href="profil.html" class="ikon" title="Akun" aria-label="Akun"><i class="fas fa-user"></i></a>
+            <a href="keranjang.html" class="ikon" id="ikonKeranjang" title="Keranjang" aria-label="Keranjang">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="badge" id="jumlahKeranjang">0</span>
+            </a>
         </div>
+    </div>
+</header>
 
-        <a href="profil.html" class="nav-link" title="Akun">
-            <i class="fas fa-user"></i>
-        </a>
-
-        <a href="keranjang.html" class="nav-link cart-link" title="Keranjang">
-            <i class="fas fa-shopping-bag"></i>
-            <span id="cart-count" class="badge">0</span>
-        </a>
+<!-- Pencarian -->
+<div class="cari" id="cari">
+    <div class="cari-kotak">
+        <div class="cari-atas">
+            <h3>Cari produk</h3>
+            <button class="tutup" id="btnTutup" aria-label="Tutup pencarian">&times;</button>
+        </div>
+        <div class="cari-input">
+            <i class="fas fa-search"></i>
+            <input type="text" id="inputCari" placeholder="Ketik merek atau nama sepatu" autocomplete="off">
+        </div>
+        <div class="cari-info" id="infoCari">Menampilkan semua produk</div>
     </div>
 </div>
+
+<div class="container">
+    <main>
+        <div class="katalog-atas">
+            <h2 id="judulKatalog">Sepatu Lari Pria &amp; Wanita</h2>
+            <select class="urut" id="urut" aria-label="Urutkan produk">
+                <option value="baru">Produk terbaru</option>
+                <option value="murah">Harga: rendah ke tinggi</option>
+                <option value="mahal">Harga: tinggi ke rendah</option>
+            </select>
         </div>
 
-        <div class="profile-dropdown" id="profileMenu">
-            <div class="profile-header">
-                <div class="profile-avatar">NB</div>
-                <div class="profile-info">
-                    <h5>Nasrul Buchori</h5>
-                    <p>nasrul@example.com</p>
-                </div>
-            </div>
-            <ul class="profile-menu">
-                <li><a href="profil.html">👤 Detail Profil</a></li>
+        <div class="kosong" id="kosong">Produk yang kamu cari belum ada. Coba kata kunci lain.</div>
+        <div class="grid" id="grid"></div>
+    </main>
+</div>
+
+<footer>
+    <div class="footer-isi">
+        <div class="footer-kolom">
+            <h4>Tentang toko</h4>
+            <div class="tentang">Local Running menyediakan sepatu dan perlengkapan lari dari brand lokal terbaik dengan kualitas internasional.</div>
+        </div>
+        <div class="footer-kolom">
+            <h4>Kategori</h4>
+            <ul>
+                <li><a href="#" data-filter="semua">Semua sepatu</a></li>
+                <li><a href="#" data-filter="ortuseight">Ortuseight</a></li>
+                <li><a href="#" data-filter="910">910 (Nine Ten)</a></li>
+                <li><a href="#" data-filter="mills">Mills</a></li>
             </ul>
         </div>
-    </header>
-
-    <div class="search-overlay" id="searchOverlay">
-        <div class="search-container-floating">
-            <div class="search-header-floating">
-                <h3>Pencarian Produk</h3>
-                <button class="btn-close-search" id="search-close-btn" title="Tutup Pencarian">&times;</button>
-            </div>
-            <div class="search-input-group-floating">
-                <span class="search-icon-inside">&#128269;</span>
-                <input type="text" id="live-search-input" placeholder="Cari brand atau seri sepatu lari...">
-            </div>
-            <div class="search-status-floating" id="search-status-text">Menampilkan semua produk</div>
+        <div class="footer-kolom">
+            <h4>Bantuan</h4>
+            <ul>
+                <li><a href="#">Cara pembelian</a></li>
+                <li><a href="#">Pengiriman</a></li>
+                <li><a href="#">Pengembalian barang</a></li>
+                <li><a href="/tentangkami.html">Tentang kami</a></li>
+            </ul>
         </div>
     </div>
+    <div class="footer-bawah">&copy; 2026 Local Running. Hak cipta dilindungi.</div>
+</footer>
 
-    <div class="container">
-        <main class="catalog-container">
-            <div class="catalog-header">
-                <h2>Men's &amp; Women's Running Shoes</h2>
-                <select class="sort-select">
-                    <option>Produk Terbaru</option>
-                    <option>Harga: Rendah ke Tinggi</option>
-                    <option>Harga: Tinggi ke Rendah</option>
-                    <option>Populer</option>
-                </select>
-            </div>
+<div class="toast" id="toast"><i class="fas fa-circle-check"></i><span id="toastTeks"></span></div>
 
-            <div class="no-results-msg" id="noResultsBox">😮 Produk yang Anda cari tidak ditemukan.</div>
+<script>
+/* ===== Data produk =====
+   Tambah produk baru cukup dengan menambah satu baris di sini. */
+const produk = [
+    { merek: 'Ortuseight', nama: 'Ortuseight Solar 2.0',                       harga: 2580000, baru: true,  gambar: '/11040209_SOLAR_2_0_-_ORTUSArtboard_1.jpg', nama_link: 'solar.html',  order: 'ordersolar.html' },
+    { merek: 'Ortuseight', nama: 'Hyperblast 3.0 Electricity Navy',            harga: 659000,  baru: true,  gambar: '/11040202_HYBPERBLAST_3_0_Artboard_14.jpg', order: '/orderhtperblast.html' },
+    { merek: 'Ortuseight', nama: 'Hyperfuse 3.1',                              harga: 775000,  gambar: 'https://ortuseightdev.id:8030/assets/dist/productimg/11040211_HYPERFUSE_3_1_-_WHITE_ORTRANGEArtboard_1.jpg', order: '/HYPERFUSE 3.1order.html' },
+    { merek: 'Ortuseight', nama: 'Hyperglide 4.0',                             harga: 745000,  gambar: '/HYPERGLIDE GAMBAR.jpg', order: '/HYPERGLIDEORDER.HTML' },
+    { merek: 'Ortuseight', nama: 'Hyperdrive 3.0 Ortrange Blue',               harga: 679000,  gambar: 'https://ortuseightdev.id:8030/assets/dist/productimg/11040194_HYPERDRIVE_3_0_-_ORTRANGE_BLUEArtboard_2.jpg', order: 'HYPERDRIVEORDER.HTML' },
+    { merek: 'Ortuseight', nama: 'Hypersonic 2.0 Sage Green Cloud Blue',       harga: 1449000, gambar: '/11040169_HYPERSONIC_2_0_-_SAGE_GREEN_CLOUD_BLUEArtboard_1.jpg', order: '/HYPERSONICORDER.HTML' },
+    { merek: '910',        nama: 'Haze Miraeige Putih/Abu',                    harga: 499000,  gambar: '/haze.webp', order: '/HAZEMIRAGEORDER.HTML' },
+    { merek: '910',        nama: 'Fuuto Heritage Sail',                        harga: 599000,  gambar: '/FUUTOHARITEAGE.webp', order: '/FUTOHERITAGEOTDER.HTML' },
+    { merek: '910',        nama: 'Hiroshi 2.0 11th Anniversary Putih/Emas/Biru Tua', harga: 799000, gambar: '/HIROSHI2.0-ANNIVERSAY-11TH_1.webp', order: '/HIROSHIORDER.HTML' },
+    { merek: '910',        nama: 'Haze Tempo Hitam/Biru/Kuning',               harga: 749000,  gambar: '/haze tempo.webp', order: '/HAZETEMPOORDER.HTML' },
+    { merek: '910',        nama: 'Haze Strike Pro Ungu Tua/Merah/Jingga',      harga: 579000,  gambar: '/HAZESTRIKEPRO-UNGUTUA-MERAH-JINGGA_1.webp', order: '/hazestrikeorder.html' },
+    { merek: '910',        nama: 'Geist Ekiden Elite X Putih/Biru',            harga: 2199000, gambar: '/GEISTEKIDENELITEX-PUTIH-BIRU_1.webp', order: 'geisekidenorder.html' },
+    { merek: 'Mills',      nama: 'Enercharge M2 Flash Yellow/Black 9106603',   harga: 1799000, gambar: '/enercarge.webp', order: 'enercargeorder.html' },
+    { merek: 'Mills',      nama: 'Enerpro Zenith White/Java Cyan/Fresh Orange 9104510', harga: 899000, gambar: '/enerpro_2.webp', order: 'enerproorder.html' }
+];
 
-            <div class="product-grid" id="mainProductGrid">
-                <!-- Product 1 -->
-                <div class="product-card" data-search-name="ortuseight solar 2.0" data-search-brand="ortuseight">
-                    <span class="badge-new">New</span>
-                    <div class="product-image">
-                        <img src="/11040209_SOLAR_2_0_-_ORTUSArtboard_1.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Solar+2.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="solar.html" class="product-name">Ortuseight solar 2.0</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 2,580,000</div>
-                       <a href="ordersolar.html" class="tombol-link">Beli</a>
+const $ = (id) => document.getElementById(id);
+const rupiah = (n) => 'Rp ' + n.toLocaleString('en-US');
+const kurangAnimasi = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
+let filterMerek = 'semua';
+let kataCari = '';
 
-                <!-- Product 2 -->
-                <div class="product-card" data-search-name="ortuseight hyperblast 3.0" data-search-brand="ortuseight">
-                    <span class="badge-new">New</span>
-                    <div class="product-image">
-                        <img src="/11040202_HYBPERBLAST_3_0_Artboard_14.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hyperblast+3.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="#" class="product-name">HYPERBLAST 3.0 Electricity Navy</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 659,000</div>
-                        <a href="/orderhtperblast.html" class="tombol-link">Beli</a>
+/* ===== Loading awal ===== */
+(function loading() {
+    const isi = $('loaderIsi'), pelari = $('loaderPelari'), persen = $('loaderPersen');
+    let nilai = 0, halamanSiap = false;
+    const mulai = Date.now();
 
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
+    window.addEventListener('load', () => { halamanSiap = true; });
 
-                <!-- Product 3 -->
-                <div class="product-card" data-search-name="ortuseight hyperfuse 3.1" data-search-brand="ortuseight">
-                    <div class="product-image">
-                        <img src="https://ortuseightdev.id:8030/assets/dist/productimg/11040211_HYPERFUSE_3_1_-_WHITE_ORTRANGEArtboard_1.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hyperfuse+3.1'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="#" class="product-name">HYPERFUSE 3.1</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 775,000</div>
-                       <a href="/HYPERFUSE 3.1order.html" class="tombol-link">Beli</a>
+    const timer = setInterval(() => {
+        // jalan pelan sampai 85%, lalu tunggu halaman benar-benar selesai
+        const batas = halamanSiap && Date.now() - mulai > 1100 ? 100 : 85;
+        nilai = Math.min(batas, nilai + (batas === 100 ? 6 : Math.random() * 5 + 1));
+        isi.style.width = pelari.style.left = nilai + '%';
+        persen.textContent = Math.round(nilai) + '%';
 
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
+        if (nilai >= 100) {
+            clearInterval(timer);
+            setTimeout(() => {
+                $('loader').classList.add('selesai');
+                document.body.classList.remove('memuat');
+                animasiKartu();
+            }, 250);
+        }
+    }, 90);
+})();
 
-                <!-- Product 4 -->
-                <div class="product-card" data-search-name="ortuseight hyperglide 4.0" data-search-brand="ortuseight">
-                    <div class="product-image">
-                        <img src="/HYPERGLIDE GAMBAR.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hyperglide+4.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="#" class="product-name">HYPERGLIDE 4.0</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 745,000</div>
-                       <a href="/HYPERGLIDEORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 5 -->
-                <div class="product-card" data-search-name="ortuseight hyperdrive 3.0" data-search-brand="ortuseight">
-                    <div class="product-image">
-                        <img src="https://ortuseightdev.id:8030/assets/dist/productimg/11040194_HYPERDRIVE_3_0_-_ORTRANGE_BLUEArtboard_2.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hyperdrive+3.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="#" class="product-name">HYPERDRIVE 3.0 Ortrange Blue</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 679,000</div>
-                        <a href="HYPERDRIVEORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 6 -->
-                <div class="product-card" data-search-name="ortuseight hypersonic 2.0" data-search-brand="ortuseight">
-                    <div class="product-image">
-                        <img src="/11040169_HYPERSONIC_2_0_-_SAGE_GREEN_CLOUD_BLUEArtboard_1.jpg" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hypersonic+2.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Ortuseight</div>
-                        <a href="#" class="product-name">HYPERSONIC 2.0 Sage Green Cloud Blue</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 1,449,000</div>
-                       <a href="/HYPERSONICORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 7 -->
-                <div class="product-card" data-search-name="910 haze miraeige putih abu" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/haze.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Haze+Miraeige'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">HAZE MIRAEIGE PUTIH/ABU</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 499,000</div>
-                        <a href="/HAZEMIRAGEORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 8 -->
-                <div class="product-card" data-search-name="910 fuuto heritage sail" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/FUUTOHARITEAGE.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Fuuto+Heritage'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">FUUTO HERITAGE SAIL</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 599,000</div>
-                        <a href="/FUTOHERITAGEOTDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 9 -->
-                <div class="product-card" data-search-name="910 hiroshi 2.0 11th anniversary" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/HIROSHI2.0-ANNIVERSAY-11TH_1.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Hiroshi+2.0'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">HIROSHI 2.0 11TH ANNIVERSARY PUTIH/EMAS/BIRU TUA</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 799,000</div>
-                         <a href="/HIROSHIORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 10 -->
-                <div class="product-card" data-search-name="910 haze tempo hitam biru kuning" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/haze tempo.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Haze+Tempo'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">HAZE TEMPO HITAM/BIRU/KUNING</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 749,000</div>
-                        <a href="/HAZETEMPOORDER.HTML" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 11 -->
-                <div class="product-card" data-search-name="910 haze strike pro hitam biru" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/HAZESTRIKEPRO-UNGUTUA-MERAH-JINGGA_1.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Haze+Strike+Pro'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">HAZE STRIKE PRO UNGU TUA/MERAH/JINGGA</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 579,000</div>
-                        <a href="/hazestrikeorder.html" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 12 -->
-                <div class="product-card" data-search-name="910 geist ekiden elite x putih biru" data-search-brand="910">
-                    <div class="product-image">
-                        <img src="/GEISTEKIDENELITEX-PUTIH-BIRU_1.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Geist+Ekiden'">
-                    </div>
-                    <div>
-                        <div class="product-brand">910</div>
-                        <a href="#" class="product-name">GEIST EKIDEN ELITE X PUTIH/BIRU</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 2,199,000</div>
-                        <a href="geisekidenorder.html" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 13 -->
-                <div class="product-card" data-search-name="mills enercharge m2 flash yellow black" data-search-brand="mills">
-                    <div class="product-image">
-                        <img src="/enercarge.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Enercharge+M2'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Mills</div>
-                        <a href="#" class="product-name">ENERCHARGE M2 FLASH.YELLOW/BLACK 9106603</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 1,799,000</div>
-                        <a href="enercargeorder.html" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-
-                <!-- Product 14 -->
-                <div class="product-card" data-search-name="mills enerpro zenith white java cyan orange" data-search-brand="mills">
-                    <div class="product-image">
-                        <img src="/enerpro_2.webp" alt="Sepatu Lari" onerror="this.src='https://placehold.co/300x220?text=Enerpro+Zenith'">
-                    </div>
-                    <div>
-                        <div class="product-brand">Mills</div>
-                        <a href="#" class="product-name">ENERPRO ZENITH WHITE/JAVA.CYAN/FRESH.ORANGE 9104510</a>
-                    </div>
-                    <div class="product-actions">
-                        <div class="product-price">Rp 899,000</div>
-                        <a href="enerproorder.html" class="tombol-link">Beli</a>
-
-<style>
-.tombol-link {
-    display: inline-block;
-    padding: 5px 10px;
-    background-color: #d90320;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-}
-.tombol-link:hover {
-    background-color: #94110d;
-}
-</style>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <footer>
-        <div class="footer-content">
-            <div class="footer-col">
-                <h4>Tentang Toko</h4>
-                <div class="about-text-box">
-                    Local Running adalah spesialis penyedia sepatu dan perlengkapan lari dari brand lokal terbaik dengan kualitas internasional.
-                </div>
-            </div>
-            <div class="footer-col">
-                <h4>Kategori</h4>
-                <ul>
-                    <li><a href="#">Semua Sepatu</a></li>
-                    <li><a href="#">Ortuseight</a></li>
-                    <li><a href="#">910 (Nine Ten)</a></li>
-                    <li><a href="#">Mills</a></li>
-                </ul>
-            </div>
-            <div class="footer-col">
-                <h4>Bantuan</h4>
-                <ul>
-                    <li><a href="#">Cara Pembelian</a></li>
-                    <li><a href="#">Pengiriman</a></li>
-                    <li><a href="#">Pengembalian Barang</a></li>
-                    <li><a href="/tentangkami.html">Tentang Kami</a></li>
-                </ul>
-            </div>
+/* ===== Tampilkan produk ===== */
+function buatKartu(p, i) {
+    const kartu = document.createElement('div');
+    kartu.className = 'kartu';
+    kartu.dataset.merek = p.merek.toLowerCase();
+    kartu.dataset.cari = (p.merek + ' ' + p.nama).toLowerCase();
+    kartu.dataset.harga = p.harga;
+    kartu.dataset.urutan = i;
+    kartu.innerHTML = `
+        ${p.baru ? '<span class="label-baru">Baru</span>' : ''}
+        <div class="foto"><img src="${p.gambar}" alt="${p.nama}" loading="lazy"></div>
+        <div>
+            <div class="merek">${p.merek}</div>
+            <a href="${p.nama_link || '#'}" class="nama">${p.nama}</a>
         </div>
-        <div class="footer-bottom">
-            &copy; 2026 Local Running. All Rights Reserved.
-        </div>
-    </footer>
+        <div class="aksi">
+            <div class="harga">${rupiah(p.harga)}</div>
+            <div class="tombol-grup">
+                <button class="btn btn-tas" title="Tambah ke keranjang" aria-label="Tambah ${p.nama} ke keranjang"><i class="fas fa-bag-shopping"></i></button>
+                <a href="${p.order}" class="btn btn-beli">Beli</a>
+            </div>
+        </div>`;
 
+    const foto = kartu.querySelector('.foto');
+    const img = foto.querySelector('img');
+    const siap = () => foto.classList.add('siap');
+    img.addEventListener('load', siap);
+    img.addEventListener('error', () => {
+        img.src = 'https://placehold.co/300x220?text=' + encodeURIComponent(p.nama.split(' ').slice(0, 2).join(' '));
+        img.addEventListener('load', siap, { once: true });
+    }, { once: true });
+    if (img.complete && img.naturalWidth) siap();
+    return kartu;
+}
+
+const grid = $('grid');
+produk.forEach((p, i) => grid.appendChild(buatKartu(p, i)));
+
+function animasiKartu() {
+    if (kurangAnimasi) return;
+    [...grid.children].filter(k => !k.classList.contains('hilang')).forEach((k, i) => {
+        k.style.animationDelay = (i * 45) + 'ms';
+        k.classList.add('masuk');
+        k.addEventListener('animationend', () => { k.classList.remove('masuk'); k.style.animationDelay = ''; }, { once: true });
+    });
+}
+
+/* ===== Filter, cari, urutkan ===== */
+function terapkan(denganAnimasi) {
+    let tampil = 0;
+    [...grid.children].forEach(k => {
+        const cocokMerek = filterMerek === 'semua' || k.dataset.merek === filterMerek;
+        const cocokCari = k.dataset.cari.includes(kataCari);
+        const lihat = cocokMerek && cocokCari;
+        k.classList.toggle('hilang', !lihat);
+        if (lihat) tampil++;
+    });
+    $('kosong').classList.toggle('tampil', tampil === 0);
+    grid.style.display = tampil === 0 ? 'none' : '';
+
+    const nama = filterMerek === 'semua' ? 'Sepatu Lari Pria & Wanita' : 'Koleksi ' + filterMerek.replace(/^./, c => c.toUpperCase());
+    $('judulKatalog').textContent = nama;
+    $('infoCari').textContent = kataCari
+        ? tampil + ' produk cocok dengan "' + kataCari + '"'
+        : 'Menampilkan semua produk';
+    if (denganAnimasi) animasiKartu();
+}
+
+$('inputCari').addEventListener('input', e => { kataCari = e.target.value.trim().toLowerCase(); terapkan(false); });
+
+$('urut').addEventListener('change', e => {
+    const mode = e.target.value;
+    const daftar = [...grid.children].sort((a, b) =>
+        mode === 'murah' ? a.dataset.harga - b.dataset.harga :
+        mode === 'mahal' ? b.dataset.harga - a.dataset.harga :
+        a.dataset.urutan - b.dataset.urutan);
+    daftar.forEach(k => grid.appendChild(k));
+    animasiKartu();
+});
+
+// klik nama merek di navbar / footer menyaring katalog
+document.querySelectorAll('[data-filter]').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        filterMerek = a.dataset.filter;
+        terapkan(true);
+        document.querySelector('.katalog-atas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+/* ===== Kotak pencarian ===== */
+const kotakCari = $('cari');
+function bukaCari() { kotakCari.classList.add('aktif'); setTimeout(() => $('inputCari').focus(), 150); }
+function tutupCari() { kotakCari.classList.remove('aktif'); }
+$('btnCari').addEventListener('click', bukaCari);
+$('btnTutup').addEventListener('click', tutupCari);
+kotakCari.addEventListener('click', e => { if (e.target === kotakCari) tutupCari(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupCari(); });
+
+/* ===== Keranjang ===== */
+let jumlah = 0;
+try { jumlah = parseInt(localStorage.getItem('lr_keranjang'), 10) || 0; } catch (e) {}
+$('jumlahKeranjang').textContent = jumlah;
+
+function tambahKeranjang() {
+    jumlah++;
+    try { localStorage.setItem('lr_keranjang', jumlah); } catch (e) {}
+    const b = $('jumlahKeranjang');
+    b.textContent = jumlah;
+    b.classList.remove('loncat'); void b.offsetWidth; b.classList.add('loncat');
+}
+
+let timerToast;
+function toast(teks) {
+    $('toastTeks').textContent = teks;
+    $('toast').classList.add('tampil');
+    clearTimeout(timerToast);
+    timerToast = setTimeout(() => $('toast').classList.remove('tampil'), 2200);
+}
+
+// gambar sepatu "terbang" ke ikon keranjang
+function terbangKeKeranjang(kartu) {
+    const img = kartu.querySelector('.foto img');
+    const tujuan = $('ikonKeranjang').getBoundingClientRect();
+    if (kurangAnimasi || !img) return;
+    const awal = img.getBoundingClientRect();
+    const klon = document.createElement('img');
+    klon.src = img.currentSrc || img.src;
+    klon.className = 'terbang';
+    klon.style.left = (awal.left + awal.width / 2 - 28) + 'px';
+    klon.style.top = (awal.top + awal.height / 2 - 28) + 'px';
+    document.body.appendChild(klon);
+    requestAnimationFrame(() => {
+        const dx = tujuan.left + tujuan.width / 2 - (awal.left + awal.width / 2);
+        const dy = tujuan.top + tujuan.height / 2 - (awal.top + awal.height / 2);
+        klon.style.transform = `translate(${dx}px, ${dy}px) scale(.25)`;
+        klon.style.opacity = '.3';
+    });
+    setTimeout(() => klon.remove(), 800);
+}
+
+/* ===== Efek riak & aksi klik tombol ===== */
+document.addEventListener('click', e => {
+    const tombol = e.target.closest('.btn, .ikon');
+    if (tombol && tombol.classList.contains('btn')) {
+        const r = tombol.getBoundingClientRect();
+        const ukuran = Math.max(r.width, r.height);
+        const titik = document.createElement('span');
+        titik.className = 'riak';
+        titik.style.cssText = `width:${ukuran}px;height:${ukuran}px;left:${e.clientX - r.left - ukuran / 2}px;top:${e.clientY - r.top - ukuran / 2}px`;
+        tombol.appendChild(titik);
+        setTimeout(() => titik.remove(), 650);
+    }
+
+    const kartu = e.target.closest('.kartu');
+
+    if (e.target.closest('.btn-tas')) {
+        terbangKeKeranjang(kartu);
+        setTimeout(() => {
+            tambahKeranjang();
+            toast(kartu.querySelector('.nama').textContent + ' masuk keranjang');
+        }, kurangAnimasi ? 0 : 700);
+        return;
+    }
+
+    // pindah halaman dengan transisi halus
+    const tautan = e.target.closest('.btn-beli, .nama, .kartu .nama');
+    if (tautan && tautan.getAttribute('href') && tautan.getAttribute('href') !== '#') {
+        e.preventDefault();
+        kartu.classList.add('ditekan');
+        document.body.classList.add('keluar');
+        setTimeout(() => { location.href = tautan.href; }, kurangAnimasi ? 0 : 320);
+    }
+});
+
+// kalau pengguna menekan tombol "kembali", halaman tidak boleh tetap transparan
+window.addEventListener('pageshow', e => { if (e.persisted) document.body.classList.remove('keluar'); });
+</script>
 </body>
 </html>
